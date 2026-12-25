@@ -1,51 +1,75 @@
-# AI Server Ops Copilot
+# AI Server Test Monitor Platform
 
 [![CI](https://github.com/FatTree/ai-server-ops-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/FatTree/ai-server-ops-copilot/actions/workflows/ci.yml)
 
-An AI copilot for AI server rack bring-up. It tracks 20 racks (540 trays) through
-cabling → firmware update → L10 → L11, finds what blocks each rack, and lets an
-AI agent explain failures and **propose** firmware updates that a human must approve.
+A monitor for an AI server production line. It takes machines through **L10** (single
+compute node) and **L11** (full rack of 18 compute nodes) testing, and uses an AI agent
+to explain failures to line operators.
 
-> Status: 🚧 Week 1 — spec and architecture. See [`docs/spec.md`](docs/spec.md).
+```
+Check-in → BMC gets IP (auto-detect) → firmware install/update → L10 / L11 test → collect logs → done
+```
+
+> Status: 🚧 week 4 of 8. Simulator, backend (check-in + BMC detection) and MCP tools work.
+> UI starts in week 5. Spec: [`docs/spec-v2.md`](docs/spec-v2.md) · Architecture: [`docs/architecture.md`](docs/architecture.md)
 
 ## Why
 
-On a rack bring-up floor, test engineers check BMCs one by one, look up error codes
-in manuals, and match sensor data to docs by hand. This project puts the whole fleet
-on one board and lets engineers ask *"Which racks are stuck, and why?"*
+On the line, operators wait for every BMC to come up, update firmware, run tests and
+dig through logs when something fails. This project puts every unit on one screen,
+detects BMCs automatically, and gives operators a short *next step + reason* when a
+stage fails, while managers get one report filtered by day, project or work order.
 
-## Features (planned)
+## What works today
 
-| Module | What it does |
+| Part | What it does | Tests |
+|---|---|---|
+| [`simulator/`](simulator) | Fake Redfish BMCs: 60 L10 nodes, 10 L11 racks × 18; DHCP, firmware update tasks, L10/L11 tests, log bundles, 5 injectable faults | 30 |
+| [`backend/`](backend) | Work orders, check-in, BMC detector (concurrent probes, 5-min timeout), rule engine, L10/L11 list APIs | 27 |
+| [`mcp_server/`](mcp_server) | 4 read-only MCP tools for Claude Desktop / Cursor / the future agent | 7 |
+| CI | Ruff, pytest on SQLite **and** PostgreSQL, Docker builds | — |
+
+## Coming next
+
+| Week | Feature |
 |---|---|
-| Redfish Simulator | Fake BMCs for 20 NVL72-style racks, with fault injection (NVLink, missing GPU, firmware mismatch, BMC unreachable) |
-| Rack Progress Board | 20 racks × 4 steps at a glance (Nuxt 3) |
-| Troubleshooting Agent | Tool-calling agent that reads Redfish data and docs, answers with sources |
-| Human-in-the-loop firmware update | Agent proposes, a human approves, backend executes, full audit log |
-| MCP Server | The same tools, usable from Claude Desktop / Cursor |
-| Knowledge Base | RAG over troubleshooting guides built from public docs |
+| 4 | Firmware service: baseline compare, batch update, progress |
+| 5 | Nuxt 3 UI: L10 / L11 lists, check-in, rack detail; test runner + log collection |
+| 6 | AI log analysis, firmware *proposal* card with human approval |
+| 7 | RAG over public docs, reports, history search, agent eval in CI |
+| 8 | Copilot Q&A, agent run log, live demo |
 
-## Tech stack
+## Design choices
 
-Nuxt 3 · Vue 3 · TypeScript · Tailwind · FastAPI · PostgreSQL + pgvector · Ollama ·
-MCP Python SDK · Docker Compose · GitHub Actions
+- **Deterministic first.** Pass / Fail comes from a rule engine. The LLM only explains, and
+  a verifier checks its answer against tool results.
+- **AI can read and propose, never execute.** Firmware updates need a human click; there are
+  no tools for power, reboot or test settings.
+- **"Can't see it" ≠ "it's broken".** If the monitor loses the simulator, the detector skips
+  the cycle instead of failing machines.
+- **Everything is fake or public.** No employer data. Errors reference public NVIDIA / DMTF docs.
 
-## Data policy
+## Run it
 
-All simulated data, error codes and documents come from public sources
-(DMTF Redfish, NVIDIA public docs, OpenBMC) or are written from scratch.
-No data from any employer is used.
-
-## Repository layout
-
+```bash
+docker compose up      # Postgres + simulator + backend → http://127.0.0.1:8000/docs
 ```
-simulator/   Redfish BMC simulator (FastAPI)
-backend/     API, rules, proposals, agent (FastAPI)
-mcp_server/  MCP server exposing the agent tools
-frontend/    Nuxt 3 dashboard
-kb/          Knowledge-base documents (Markdown)
-docs/        Spec, architecture, case study
+
+Without Docker:
+
+```bash
+uv venv .venv --python 3.12
+uv pip install -e "simulator[dev]" -e "backend[dev]" -e "mcp_server[dev]"
+.venv/bin/uvicorn simulator.app:app --app-dir simulator/src --port 8001 &
+.venv/bin/uvicorn backend.app:app   --app-dir backend/src   --port 8000
 ```
+
+## Stack
+
+Nuxt 3 · Vue 3 · TypeScript · FastAPI · SQLAlchemy 2 · PostgreSQL + pgvector · MCP ·
+Ollama · Docker Compose · GitHub Actions
+
+Built with AI coding agents under the rules in [`AGENTS.md`](AGENTS.md).
 
 ## License
 

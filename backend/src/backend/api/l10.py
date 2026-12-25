@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,6 +29,31 @@ async def list_l10_nodes(
         q = q.where(Node.stage_status == status)
     if checked_in is not None:
         q = q.where(Node.checked_in_at.is_not(None) if checked_in else Node.checked_in_at.is_(None))
+    return [NodeOut.model_validate(n) for n in await session.scalars(q)]
+
+
+@router.get("/nodes")
+async def search_nodes(
+    level: Level | None = None,
+    serial: str | None = None,
+    rack_id: str | None = None,
+    stage: Stage | None = None,
+    status: StageStatus | None = None,
+    limit: int = Query(default=200, ge=1, le=1000),
+    session: AsyncSession = Depends(db_session),
+) -> list[NodeOut]:
+    """Search nodes across L10 and L11 (e.g. every failed node)."""
+    q = select(Node).order_by(Node.id).limit(limit)
+    if level:
+        q = q.where(Node.level == level)
+    if serial:
+        q = q.where(Node.serial == serial)
+    if rack_id:
+        q = q.where(Node.rack_id == rack_id)
+    if stage:
+        q = q.where(Node.current_stage == stage)
+    if status:
+        q = q.where(Node.stage_status == status)
     return [NodeOut.model_validate(n) for n in await session.scalars(q)]
 
 

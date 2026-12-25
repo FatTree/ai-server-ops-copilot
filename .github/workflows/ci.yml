@@ -24,7 +24,7 @@ jobs:
       - name: Install
         run: |
           uv venv .venv --python 3.12
-          uv pip install --python .venv/bin/python -e "simulator[dev]" -e "backend[dev]"
+          uv pip install --python .venv/bin/python -e "simulator[dev]" -e "backend[dev]" -e "mcp_server[dev]"
 
       - name: Ruff lint
         run: .venv/bin/ruff check .
@@ -61,10 +61,10 @@ jobs:
       - name: Install
         run: |
           uv venv .venv --python 3.12
-          uv pip install --python .venv/bin/python -e "simulator[dev]" -e "backend[dev]"
+          uv pip install --python .venv/bin/python -e "simulator[dev]" -e "backend[dev]" -e "mcp_server[dev]"
 
       - name: Pytest (backend on Postgres)
-        run: .venv/bin/pytest backend/tests
+        run: .venv/bin/pytest backend/tests mcp_server/tests
 
   images:
     name: Docker builds

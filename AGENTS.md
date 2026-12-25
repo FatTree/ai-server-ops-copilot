@@ -55,7 +55,7 @@ Use only free, open-source dependencies. Ask before adding a new dependency.
 
 | Task | Command |
 |---|---|
-| Python setup | `uv venv .venv --python 3.12 && uv pip install -e "simulator[dev]" -e "backend[dev]"` |
+| Python setup | `uv venv .venv --python 3.12 && uv pip install -e "simulator[dev]" -e "backend[dev]" -e "mcp_server[dev]"` |
 | Run simulator | `.venv/bin/uvicorn simulator.app:app --app-dir simulator/src --host 127.0.0.1 --port 8001` |
 | Run backend (SQLite) | `.venv/bin/uvicorn backend.app:app --app-dir backend/src --host 127.0.0.1 --port 8000` |
 | Run everything | `docker compose up` (Postgres + simulator + backend) |
@@ -63,6 +63,7 @@ Use only free, open-source dependencies. Ask before adding a new dependency.
 | Python lint | `ruff check . && ruff format --check .` |
 | Python tests | `pytest` |
 | Frontend lint / types / tests | `cd frontend && npm run lint && npx nuxi typecheck && npm run test` |
+| Run MCP server (stdio) | `BACKEND_URL=http://127.0.0.1:8000 .venv/bin/python -m ops_mcp` |
 | Agent eval (mock LLM) | `pytest backend/tests/eval` |
 
 ## 5. Hard rules

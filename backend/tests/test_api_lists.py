@@ -36,6 +36,14 @@ def test_l11_rack_has_18_nodes(api):
     assert [n["slot"] for n in rack["nodes"]] == list(range(1, 19))
 
 
+def test_search_nodes_by_serial_and_rack(api):
+    by_serial = api.get("/api/nodes", params={"serial": "SN-DEMO-0001"}).json()
+    assert [n["id"] for n in by_serial] == ["L10-0001"]
+    in_rack = api.get("/api/nodes", params={"rack_id": "R02"}).json()
+    assert len(in_rack) == 18
+    assert api.get("/api/nodes", params={"status": "failed"}).json() == []
+
+
 def test_unknown_ids_return_404_with_error_shape(api):
     r = api.get("/api/l11/racks/R99")
     assert r.status_code == 404
