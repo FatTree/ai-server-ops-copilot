@@ -1,5 +1,7 @@
 # AI Server Ops Copilot
 
+[![CI](https://github.com/FatTree/ai-server-ops-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/FatTree/ai-server-ops-copilot/actions/workflows/ci.yml)
+
 An AI copilot for AI server rack bring-up. It tracks 20 racks (540 trays) through
 cabling → firmware update → L10 → L11, finds what blocks each rack, and lets an
 AI agent explain failures and **propose** firmware updates that a human must approve.
