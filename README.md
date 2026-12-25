@@ -1,0 +1,1 @@
+# ai-server-ops-copilot-Permissions-Contents
