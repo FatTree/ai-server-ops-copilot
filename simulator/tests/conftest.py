@@ -2,12 +2,11 @@ from __future__ import annotations
 
 import pytest
 from fastapi.testclient import TestClient
+from sim_timing import BOOT, FW, L10_T, L11_T
 
 from simulator.app import create_app
 from simulator.clock import FakeClock
 from simulator.state import SimConfig
-
-BOOT, FW, L10_T, L11_T = 20, 30, 60, 120
 
 
 @pytest.fixture

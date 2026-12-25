@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from conftest import BOOT
+from sim_timing import BOOT
 
 
 def test_fleet_has_l10_nodes_and_l11_racks(client):

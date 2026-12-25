@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from conftest import FW
+from sim_timing import FW
 
 ROOT = "/bmc/R03-N04/redfish/v1"
 ACTION = f"{ROOT}/UpdateService/Actions/UpdateService.SimpleUpdate"

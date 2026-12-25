@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from conftest import L10_T, L11_T
+from sim_timing import L10_T, L11_T
 
 
 def _run(client, clock, node_id: str, level: str, seconds: float) -> dict:

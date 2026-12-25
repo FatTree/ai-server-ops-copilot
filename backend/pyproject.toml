@@ -1,0 +1,25 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "API, BMC detector and rule engine for the AI Server Test Monitor Platform"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.8",
+  "sqlalchemy[asyncio]>=2.0",
+  "asyncpg>=0.29",
+  "aiosqlite>=0.20",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+# Tests run the real simulator in-process, so it is a dev dependency.
+dev = ["pytest>=8", "ruff>=0.6", "simulator"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/backend"]

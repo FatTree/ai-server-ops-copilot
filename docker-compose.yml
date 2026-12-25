@@ -1,0 +1,39 @@
+# docker compose up  ->  API http://127.0.0.1:8000/docs, simulator http://127.0.0.1:8001/docs
+# Ports bind to 127.0.0.1 only. Credentials below are for local demo use only.
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+      POSTGRES_DB: copilot
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U copilot"]
+      interval: 2s
+      retries: 30
+
+  simulator:
+    build: ./simulator
+    ports:
+      - "127.0.0.1:8001:8001"
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://copilot:copilot@db:5432/copilot
+      SIMULATOR_URL: http://simulator:8001
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      simulator:
+        condition: service_started
+
+volumes:
+  pgdata:
