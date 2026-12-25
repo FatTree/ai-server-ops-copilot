@@ -55,7 +55,9 @@ Use only free, open-source dependencies. Ask before adding a new dependency.
 
 | Task | Command |
 |---|---|
-| Run everything | `docker compose up` |
+| Python setup | `uv venv .venv --python 3.12 && uv pip install -e "simulator[dev]"` |
+| Run simulator | `.venv/bin/uvicorn simulator.app:app --app-dir simulator/src --host 127.0.0.1 --port 8001` |
+| Run everything | `docker compose up` (not yet) |
 | Python lint | `ruff check . && ruff format --check .` |
 | Python tests | `pytest` |
 | Frontend lint / types / tests | `cd frontend && npm run lint && npx nuxi typecheck && npm run test` |
